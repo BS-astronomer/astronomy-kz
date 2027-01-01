@@ -1,0 +1,20 @@
+---
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import { all, base, termUrl } from '../../lib/terms.js';
+export const getStaticPaths = () => all.filter((t) => t.def).map((t) => ({ params: { slug: t.slug }, props: { t } }));
+const { t } = Astro.props;
+const cap = (s) => s[0].toLocaleUpperCase('kk') + s.slice(1);
+const near = all.filter((x) => x.topic === t.topic && x !== t);
+const i = near.findIndex((x) => all.indexOf(x) > all.indexOf(t));
+const more = near.slice(Math.max(0, (i < 0 ? near.length : i) - 3)).slice(0, 6);
+const rows = [['Орысша', t.ru, 'ru'], ['Ағылшынша', t.en, 'en'], ['Немісше', t.de, 'de'], ['Түрікше', t.tr, 'tr'], ['Өзбекше', t.uz, 'uz'],
+  ['Синонимдері', t.syn], ['Шығу тегі', t.etym], ['Бекітілген нұсқалары', t.approved]].filter((r) => r[1]);
+---
+<StarlightPage frontmatter={{ title: cap(t.kk), description: t.def, tableOfContents: false }}>
+  <p><span class={`belgi ${t.status}`}>бекітуге ұсынылған</span> {t.topic}</p>
+  <p>{t.def}</p>
+  <table><tbody>{rows.map(([h, v, l]) => <tr><th scope="row">{h}</th><td lang={l}>{v}</td></tr>)}</tbody></table>
+  <h2>Осы тақырыптан</h2>
+  <ul>{more.map((x) => <li><a href={termUrl(x)}>{x.kk}</a></li>)}</ul>
+  <p><a href={`${base}sozdik/`}>Барлық термин</a></p>
+</StarlightPage>

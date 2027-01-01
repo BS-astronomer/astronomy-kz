@@ -1,0 +1,8 @@
+---
+// Сөздікке сілтеме: <T k="перигелий">перигелийде</T>. Термин табылмаса, жинау тоқтайды.
+import { findTerm, termUrl } from '../lib/terms.js';
+const { k } = Astro.props;
+const t = findTerm(k);
+if (!t) throw new Error(`Сөздікте «${k}» термині жоқ`);
+---
+<a class="term" href={termUrl(t)} title={t.def || `${t.ru} · ${t.en}`}><slot>{t.kk}</slot></a>

@@ -1,0 +1,21 @@
+---
+// Таңдау сұрағы. durys: дұрыс жауаптың реті (0-ден)
+const { suraq, jauaptar, durys, tusindirme } = Astro.props;
+---
+<div class="suraq not-content" data-durys={durys}>
+  <p class="suraq-q">{suraq}</p>
+  <div class="suraq-opts">{jauaptar.map((j) => <button type="button">{j}</button>)}</div>
+  <p class="suraq-a" role="status" data-text={tusindirme}></p>
+</div>
+<script>
+  document.querySelectorAll<HTMLElement>('.suraq').forEach((box) => {
+    const out = box.querySelector<HTMLElement>('.suraq-a')!;
+    const btns = [...box.querySelectorAll('button')];
+    btns.forEach((b, i) => b.addEventListener('click', () => {
+      const ok = i === Number(box.dataset.durys);
+      btns.forEach((x) => x.classList.remove('ok', 'no'));
+      b.classList.add(ok ? 'ok' : 'no');
+      out.textContent = ok ? 'Дұрыс. ' + out.dataset.text : 'Дұрыс емес. Қайта ойланып көр.';
+    }));
+  });
+</script>

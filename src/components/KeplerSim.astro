@@ -1,0 +1,112 @@
+---
+---
+<div class="sim not-content" id="kepler-sim">
+  <div class="sim-pre" role="group" aria-label="Дайын мысалдар">
+    <button type="button" data-a="1" data-e="0.0167">Жер</button>
+    <button type="button" data-a="0.3871" data-e="0.2056">Меркурий</button>
+    <button type="button" data-a="1.5237" data-e="0.0934">Марс</button>
+    <button type="button" data-a="5.203" data-e="0.0484">Юпитер</button>
+    <button type="button" data-a="17.834" data-e="0.967">Галлей кометасы</button>
+  </div>
+  <svg viewBox="0 0 640 400" role="img" aria-label="Дененің Күнді айнала қозғалысы. Мәндері төменде жазылған.">
+    <g class="sectors"></g>
+    <circle class="earth-orbit" /><path class="orb" /><line class="ray" />
+    <circle class="sun" r="9" />
+    <text class="l-sun" text-anchor="middle">Күн</text>
+    <text class="l-peri">перигелий</text><text class="l-aph" text-anchor="end">афелий</text>
+    <text class="l-earth" text-anchor="middle">Жер орбитасы</text>
+    <circle class="earth" r="4.5" /><circle class="planet" r="7" />
+  </svg>
+  <div class="sim-ctl">
+    <label>Үлкен жарты өс <i>a</i>: <output class="o-a"></output>
+      <input class="i-a" type="range" min="-0.5" max="1.5" step="0.001" /></label>
+    <label>Эксцентриситет <i>e</i>: <output class="o-e"></output>
+      <input class="i-e" type="range" min="0" max="0.97" step="0.001" /></label>
+    <div class="sim-row">
+      <button type="button" class="play">Тоқтату</button>
+      <label class="chk"><input type="checkbox" class="i-s" checked /> Аудандары тең 12 бөлік</label>
+    </div>
+  </div>
+  <dl class="sim-out">
+    <div><dt>Айналу периоды</dt><dd class="o-t"></dd></div>
+    <div><dt>Перигелийде</dt><dd class="o-q"></dd></div>
+    <div><dt>Афелийде</dt><dd class="o-Q"></dd></div>
+    <div class="now"><dt>Қазір Күнге дейін</dt><dd class="o-r"></dd></div>
+    <div class="now"><dt>Қазіргі жылдамдық</dt><dd class="o-v"></dd></div>
+  </dl>
+</div>
+<script>
+  import { period, perihelion, aphelion, position, speed, fmt, sig } from '../lib/kepler.js';
+  const root = document.getElementById('kepler-sim')!;
+  const $ = <T extends Element = HTMLElement>(s: string) => root.querySelector<T>(s)!;
+  const set = (s: string, o: Record<string, number | string>) => {
+    const el = $(s); for (const k in o) el.setAttribute(k, String(o[k]));
+  };
+  const txt = (s: string, v: string) => { const el = $(s); if (el.textContent !== v) el.textContent = v; };
+  const TAU = 2 * Math.PI, LOOP = 12; // бір айналым экранда 12 секунд
+  let a = 1.5237, e = 0.0934, M = 0.6, k = 1, x0 = 0, y0 = 200, last = 0;
+  let playing = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const X = (x: number) => x0 + k * x, Y = (y: number) => y0 - k * y;
+  const P = (p: { x: number; y: number }) => `${X(p.x).toFixed(1)} ${Y(p.y).toFixed(1)}`;
+
+  function layout() {
+    const left = Math.max(aphelion(a, e), 1), right = Math.max(perihelion(a, e), 1);
+    const half = Math.max(a * Math.sqrt(1 - e * e), 1);
+    k = Math.min(370 / (left + right), 155 / half);
+    x0 = 320 + (k * (left - right)) / 2;
+    const n = 240, pts = Array.from({ length: n }, (_, i) => {
+      const E = (TAU * i) / n;
+      return P({ x: a * (Math.cos(E) - e), y: a * Math.sqrt(1 - e * e) * Math.sin(E) });
+    });
+    set('.orb', { d: 'M' + pts.join('L') + 'Z' });
+    const g = $('.sectors'); g.innerHTML = '';
+    if ($<HTMLInputElement>('.i-s').checked) for (let i = 0; i < 12; i++) {
+      const arc = Array.from({ length: 61 }, (_, j) => P(position(a, e, (TAU * (i + j / 60)) / 12)));
+      const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      p.setAttribute('d', `M${X(0)} ${Y(0)}L${arc.join('L')}Z`);
+      p.setAttribute('class', i % 2 ? 's1' : 's0'); g.append(p);
+    }
+    set('.sun', { cx: X(0), cy: Y(0), r: Math.max(4, Math.min(9, k * perihelion(a, e) * 0.4)) });
+    set('.l-sun', { x: X(0), y: Y(0) - 15 });
+    set('.earth-orbit', { cx: X(0), cy: Y(0), r: k });
+    const [xp, xa] = [X(perihelion(a, e)), X(-aphelion(a, e))];
+    set('.l-peri', { x: xp + 12, y: y0 + 5 }); set('.l-aph', { x: xa - 12, y: y0 + 5 });
+    // Жер орбитасының жазуы өзге сызықтармен беттесетін болса, көрсетілмейді
+    const clear = Math.abs(a - 1) > 0.15 && k > 30;
+    set('.l-earth', { x: X(0), y: Y(0) + k + 18, visibility: clear ? 'visible' : 'hidden' });
+    txt('.o-a', fmt(a, a < 10 ? 2 : 1) + ' а.б.'); txt('.o-e', fmt(e, 3));
+    txt('.o-t', period(a) < 1 ? fmt(period(a) * 365.25, 0) + ' тәулік' : sig(period(a)) + ' жыл');
+    txt('.o-q', sig(perihelion(a, e)) + ' а.б.'); txt('.o-Q', sig(aphelion(a, e)) + ' а.б.');
+  }
+  function draw() {
+    const p = position(a, e, M);
+    set('.planet', { cx: X(p.x), cy: Y(p.y) });
+    set('.ray', { x1: X(0), y1: Y(0), x2: X(p.x), y2: Y(p.y) });
+    // Жер де сол уақытта жүреді. Тым жылдам айналса, жасырылады.
+    const T = period(a), show = T < 13 && !(Math.abs(a - 1) < 0.02 && e < 0.05), ph = M * T;
+    set('.earth', { cx: X(Math.cos(ph)), cy: Y(Math.sin(ph)), visibility: show ? 'visible' : 'hidden' });
+    txt('.o-r', sig(p.r) + ' а.б.'); txt('.o-v', fmt(speed(a, p.r), 1) + ' км/с');
+  }
+  const inA = $<HTMLInputElement>('.i-a'), inE = $<HTMLInputElement>('.i-e');
+  const sync = () => {
+    inA.value = String(Math.log10(a)); inE.value = String(e);
+    inA.setAttribute('aria-valuetext', fmt(a) + ' а.б.');
+    root.querySelectorAll<HTMLElement>('[data-a]').forEach((b) =>
+      b.setAttribute('aria-pressed', String(Number(b.dataset.a) === a && Number(b.dataset.e) === e)));
+    layout(); draw();
+  };
+  inA.addEventListener('input', () => { a = 10 ** Number(inA.value); sync(); });
+  inE.addEventListener('input', () => { e = Number(inE.value); sync(); });
+  $('.i-s').addEventListener('change', layout);
+  root.querySelectorAll<HTMLElement>('[data-a]').forEach((b) =>
+    b.addEventListener('click', () => { a = Number(b.dataset.a); e = Number(b.dataset.e); sync(); }));
+  const play = $('.play');
+  const label = () => { play.textContent = playing ? 'Тоқтату' : 'Жүргізу'; };
+  play.addEventListener('click', () => { playing = !playing; label(); });
+  function tick(t: number) {
+    const dt = Math.min(0.1, (t - last) / 1000); last = t;
+    if (playing) { M = M + (TAU * dt) / LOOP; draw(); }
+    requestAnimationFrame(tick);
+  }
+  label(); sync(); requestAnimationFrame(tick);
+</script>

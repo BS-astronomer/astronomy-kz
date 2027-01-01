@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.astro/
+.DS_Store
+.env*
+# Кітаптар мен жұмыс кестелері бұл репозиторийге салынбайды
+*.pdf
+*.epub
+*.docx
+*.xlsx

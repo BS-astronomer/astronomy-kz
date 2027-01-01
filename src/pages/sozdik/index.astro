@@ -1,0 +1,45 @@
+---
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import { all, termUrl } from '../../lib/terms.js';
+import { fold } from '../../lib/fold.js';
+const topics = [...new Set(all.map((t) => t.topic).filter(Boolean))].sort(new Intl.Collator('kk').compare);
+const n = (s) => all.filter((t) => t.status === s).length;
+---
+<StarlightPage frontmatter={{ title: 'Терминдер сөздігі', description: 'Астрономия терминдері қазақ, орыс және ағылшын тілдерінде', tableOfContents: false, pagefind: false }}>
+  <p>Сөздікте {all.length} термин бар. Оның {n('bekitilgen')}-і бекітілген, {n('usynylgan')}-ы бекітуге ұсынылған. Ұсынылған терминдер мен олардың анықтамалары әлі өзгеруі мүмкін.</p>
+  <div class="sozdik not-content">
+    <div class="sozdik-bar">
+      <input type="search" id="sq" placeholder="Іздеу: қазақша, орысша, ағылшынша" aria-label="Термин іздеу" autocomplete="off" />
+      <select id="st" aria-label="Тақырып"><option value="">Барлық тақырып</option>{topics.map((t) => <option>{t}</option>)}</select>
+      <select id="ss" aria-label="Мәртебесі"><option value="">Барлық мәртебе</option><option value="bekitilgen">Бекітілген</option><option value="usynylgan">Ұсынылған</option></select>
+    </div>
+    <p class="sozdik-n" role="status" id="sn">{all.length} термин</p>
+    <ul class="sozdik-list" id="sl">
+      {all.map((t) => (
+        <li id={t.slug} data-k={fold(`${t.kk} | ${t.ru} | ${t.en} | ${t.syn || ''}`)} data-t={t.topic || ''} data-s={t.status}>
+          {t.def ? <a href={termUrl(t)}>{t.kk}</a> : <b>{t.kk}</b>} <span class={`belgi ${t.status}`}>{t.status === 'bekitilgen' ? `бекітілген${t.years ? ' · ' + t.years : ''}` : 'ұсынылған'}</span>
+          <small><span lang="ru">{t.ru}</span> · <span lang="en">{t.en}</span></small>
+          {t.def && <p>{t.def}</p>}
+        </li>))}
+    </ul>
+  </div>
+</StarlightPage>
+<script>
+  import { fold } from '../../lib/fold.js';
+  const q = document.getElementById('sq') as HTMLInputElement, st = document.getElementById('st') as HTMLSelectElement;
+  const ss = document.getElementById('ss') as HTMLSelectElement, list = document.getElementById('sl')!, n = document.getElementById('sn')!;
+  const items = [...list.children] as HTMLElement[];
+  function run() {
+    const f = fold(q.value); let c = 0; const first: HTMLElement[] = [], rest: HTMLElement[] = [];
+    for (const li of items) {
+      const k = li.dataset.k!, ok = (!f || k.includes(f)) && (!st.value || li.dataset.t === st.value) && (!ss.value || li.dataset.s === ss.value);
+      li.hidden = !ok; if (ok) c++;
+      (f && ok && k.split(' | ').some((x) => x.startsWith(f)) ? first : rest).push(li);
+    }
+    list.append(...first, ...rest); // басынан сәйкес келгендері жоғары тұрады
+    n.textContent = c ? `${c} термин` : 'Ештеңе табылмады. Басқаша жазып көріңіз.';
+  }
+  let timer = 0;
+  q.addEventListener('input', () => { clearTimeout(timer); timer = window.setTimeout(run, 120); });
+  st.addEventListener('change', run); ss.addEventListener('change', run);
+</script>

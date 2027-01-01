@@ -1,0 +1,11 @@
+---
+import parts from '../data/lessons.json';
+import { base } from '../lib/terms.js';
+const ready = { 'Кеплер заңдары': 'sabaqtar/kepler-zandary/' };
+let n = 0;
+const list = parts.map((p) => ({ ...p, items: p.items.map((t) => ({ t, n: ++n })) }));
+---
+{list.map((p) => <>
+  <h2>{p.part}</h2>
+  <ol start={p.items[0].n}>{p.items.map(({ t }) => <li>{ready[t] ? <a href={base + ready[t]}><b>{t}</b></a> : t}</li>)}</ol>
+</>)}

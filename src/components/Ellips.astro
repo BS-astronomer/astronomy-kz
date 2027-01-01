@@ -1,0 +1,26 @@
+---
+const a = 230, e = 0.6, b = a * Math.sqrt(1 - e * e), cx = 290, cy = 215, c = a * e;
+---
+<figure class="suret not-content">
+<svg viewBox="0 20 580 440" role="img" aria-label="Эллипстік орбита: Күн оң жақтағы фокуста, перигелий оң жақта, афелий сол жақта, үлкен жарты өс ортасынан шетіне дейін">
+  <ellipse cx={cx} cy={cy} rx={a} ry={b} class="orb" />
+  <line x1={cx - a} x2={cx + a} y1={cy} y2={cy} class="axis" />
+  <line x1={cx} x2={cx} y1={cy - 7} y2={cy + 7} class="axis" />
+  <circle cx={cx + c} cy={cy} r="13" class="sun" />
+  <circle cx={cx - c} cy={cy} r="5" class="focus" />
+  <circle cx={cx + a} cy={cy} r="5" class="pt" /><circle cx={cx - a} cy={cy} r="5" class="pt" />
+  <g text-anchor="middle">
+    <text x={cx + c} y={cy - 24}>Күн</text>
+    <text x={cx - c} y={cy - 24}>бос фокус</text>
+    <text x={cx} y={cy + 34}>ортасы</text>
+    <text x={cx + a - 14} y={cy + 62} text-anchor="end">перигелий</text>
+    <text x={cx - a + 14} y={cy + 62} text-anchor="start">афелий</text>
+  </g>
+  <g class="dim">
+    <path d={`M${cx + a} ${cy + 8}L${cx + a - 22} ${cy + 42}M${cx - a} ${cy + 8}L${cx - a + 22} ${cy + 42}`} />
+    <path d={`M${cx - a} ${cy + b + 18}H${cx}M${cx - a} ${cy + b + 11}v14M${cx} ${cy + b + 11}v14`} />
+  </g>
+  <text x={cx - a / 2} y={cy + b + 48} text-anchor="middle">үлкен жарты өс <tspan font-style="italic">a</tspan></text>
+</svg>
+<figcaption>Эллипстік орбита. Пішіні анық көріну үшін тым созылыңқы етіп салынған: <i>e</i> = 0,6. Ғаламшарлардың орбиталары шеңберге әлдеқайда жақын.</figcaption>
+</figure>

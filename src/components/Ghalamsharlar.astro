@@ -1,0 +1,12 @@
+---
+import { sig } from '../lib/kepler.js';
+// Үлкен жарты өс (а.б.) пен айналу периоды (жыл): OpenStax Astronomy, 3.2-кесте, NASA деректері
+const P = [['Меркурий', 0.387, 0.241], ['Шолпан', 0.723, 0.615], ['Жер', '1,000', '1,000'], ['Марс', 1.524, 1.881],
+  ['Юпитер', 5.203, 11.86], ['Сатурн', 9.54, 29.46], ['Уран', 19.19, 84.01], ['Нептун', 30.06, 164.8]];
+const raw = (x) => String(x).replace('.', ',');
+const num = (x) => Number(String(x).replace(',', '.'));
+---
+<div class="kestesi"><table>
+  <thead><tr><th>Ғаламшар</th><th><i>a</i>, а.б.</th><th><i>T</i>, жыл</th><th><i>a</i>³</th><th><i>T</i>²</th></tr></thead>
+  <tbody>{P.map(([n, a, t]) => <tr><td>{n}</td><td>{raw(a)}</td><td>{raw(t)}</td><td>{sig(num(a) ** 3)}</td><td>{sig(num(t) ** 2)}</td></tr>)}</tbody>
+</table></div>
