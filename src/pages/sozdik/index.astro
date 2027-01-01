@@ -37,7 +37,7 @@ const n = (s) => all.filter((t) => t.status === s).length;
       (f && ok && k.split(' | ').some((x) => x.startsWith(f)) ? first : rest).push(li);
     }
     list.append(...first, ...rest); // басынан сәйкес келгендері жоғары тұрады
-    n.textContent = c ? `${c} термин` : 'Ештеңе табылмады. Басқаша жазып көріңіз.';
+    n.textContent = c ? `${c} термин` : 'Ештеңе табылмады. Басқаша жазып көр.';
   }
   let timer = 0;
   q.addEventListener('input', () => { clearTimeout(timer); timer = window.setTimeout(run, 120); });
